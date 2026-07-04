@@ -1,0 +1,11 @@
+# pnpm 11 workspace config — https://pnpm.io/settings#allowbuilds
+# Allow native-binary postinstall scripts for the build chain.
+# Without this, pnpm refuses to build Next.js + Prisma + image stack.
+allowBuilds:
+  "@clerk/shared": true
+  "@prisma/client": true
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true

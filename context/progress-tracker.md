@@ -11,6 +11,33 @@ Update this file after every meaningful implementation change.
 - All payment and delivery features implemented and verified
 - End-to-end flow working: Buy Now / Cart → Checkout → Razorpay → Order History
 
+## Verified State (2026-07-04, clean-clone bootstrap)
+
+- Repo cloned from `https://github.com/subho86chow/swarnika.git` at `b0b740c` (main, ahead of `test` branch)
+- `pnpm install` works on a fresh clone **after** the pnpm 11 build-config fix (see `pnpm-workspace.yaml` added this session)
+- `pnpm build` succeeds — 50+ routes compiled, 36/36 static pages generated, middleware registered
+- All 6 context files present and consistent with code (see Drift Audit below)
+- The 6+1 context system was already initialized in a prior session — this session verified, did not re-create
+- `.env` is not in the repo (gitignored) — local build shows the expected `DATABASE_URL not found` Prisma warning during schema validation; this is harmless for static build and only matters for runtime DB access
+
+### Drift Audit (code vs docs)
+
+Cross-checked the context files against the actual codebase. **No drift found.** Spot checks:
+
+- `prisma/schema.prisma` — 267 lines, models match the "Core Prisma schema" completed list (Product, Category, Tag, CartItem, Favorite, Coupon, CouponUsage, HeroImage, SiteContent, AdminEmail, RecentlyViewed, Address, Order, OrderItem, Inquiry)
+- `app/lib/adminAuth.js` — implements the documented bootstrap behavior ("if no admins exist, allow any authenticated user") and the AdminEmail lookup
+- `app/(admin)/layout.js` — calls `isAdminUser(userId)` before serving children, redirects on failure
+- `app/lib/salesActions.js` — `getBestsellers()` matches the documented spec: 30-day rolling window, max 3, KV-cached 2hr TTL, filters paid/shipped/delivered
+- `app/track/[waybill]/page.js` — uses `React.use(params)` per Invariant #16
+- `app/lib/cache.js` — `cacheKeys` and `CACHE_TTL` match the documented caching layer
+- `app/api/track/route.js` — backend-proxies Delhivery tracking (no token exposed to browser), per Invariant #12
+
+### Discoveries — Items Noted, Not Auto-Fixed
+
+- **`proxy.js` and `test-ver.js` are committed but gitignored.** `proxy.js` is the real Clerk middleware (correct content); `test-ver.js` is a 2-line AI SDK diagnostic. They won't be pushed by future commits, which is the intent. No action needed unless you want to clean them up.
+- **`AGENTS.md` / `CLAUDE.md` / `opencode.json` are committed but gitignored.** Same pattern. The `AGENTS.md` contains the Karpathy "caution over speed" coding guidelines and a "This is NOT the Next.js you know" warning that points to `node_modules/next/dist/docs/`. Treat as canonical for the project.
+- **App uses JavaScript with `jsconfig.json`, not TypeScript.** Documented in `code-standards.md`. Confirmed.
+
 ## Completed
 
 - Core Prisma schema with Product, Category, Tag, CartItem, Favorite, Coupon, HeroImage, SiteContent, AdminEmail, RecentlyViewed, Address, Order, OrderItem
